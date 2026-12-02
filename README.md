@@ -161,3 +161,14 @@ MIT License
 Keylio is provided as-is.
 
 Users are responsible for choosing strong master secrets and verifying generated passwords before using them for critical accounts.
+
+## Browser tests
+
+Install the Playwright browser once, then run the end-to-end tests:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+The suite starts Next.js in development mode or reuses a local server on port 3000. Set `PLAYWRIGHT_TEST_PORT` if your Keylio server uses a different port.

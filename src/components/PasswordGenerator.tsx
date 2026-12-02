@@ -1,370 +1,322 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, FormEvent } from "react";
+import Link from "next/link";
 import {
-  Copy,
-  Check,
-  Eye,
-  EyeOff,
-  Shield,
-  Key,
-  Globe,
-  Hash,
-  Ruler,
-  Layers,
+  ArrowRight, Check, ChevronDown, Copy, Eye, EyeOff, Globe,
+  KeyRound, LoaderCircle, ShieldCheck, SlidersHorizontal,
 } from "lucide-react";
-import { generatePassword } from "@/lib/password";
+import { generatePassword, PASSWORD_CHARACTER_SETS } from "@/lib/password";
 import type { Algorithm } from "@/lib/password";
 
+const MIN_LENGTH = 6;
+const MAX_LENGTH = 64;
+const DEFAULT_LENGTH = 16;
 
+const characterOptions = [
+  { key: "includeUppercase", sample: "A–Z", label: "Uppercase" },
+  { key: "includeLowercase", sample: "a–z", label: "Lowercase" },
+  { key: "includeNumbers", sample: "0–9", label: "Numbers" },
+  { key: "includeSymbols", sample: "!@#", label: "Symbols" },
+] as const;
+
+type CharacterOption = (typeof characterOptions)[number]["key"];
+type FieldError = { field: "master-secret" | "website" | "length" | "version" | "generation"; message: string };
+type PasswordResult = { password: string; formatBits: number };
+
+// Until React can intercept submission, keep the form inactive.
+const subscribeToHydration = () => () => {};
 
 export default function PasswordGenerator() {
-  // --- State for all inputs ---
-  const [masterSecret, setMasterSecret] = useState("");
-  const [website, setWebsite] = useState("");
-  const [version, setVersion] = useState(1);
-  const [length, setLength] = useState(16);
-  const [algorithm, setAlgorithm] = useState<Algorithm>("argon2id");
-
-  // Character set toggles
-  const [includeUppercase, setIncludeUppercase] = useState(true);
-  const [includeLowercase, setIncludeLowercase] = useState(true);
-  const [includeNumbers, setIncludeNumbers] = useState(true);
-  const [includeSymbols, setIncludeSymbols] = useState(true);
-  const hasCharSetSelected = includeUppercase || includeLowercase || includeNumbers || includeSymbols;
-
-  // Result states
-  const [generatedPassword, setGeneratedPassword] = useState("");
-  const [copied, setCopied] = useState(false);
+  const isHydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const [length, setLength] = useState(String(DEFAULT_LENGTH));
+  const [characters, setCharacters] = useState<Record<CharacterOption, boolean>>({
+    includeUppercase: true,
+    includeLowercase: true,
+    includeNumbers: true,
+    includeSymbols: true,
+  });
+  const [showSecret, setShowSecret] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showPassword1, setShowPassword1] = useState(false);
-  // Strength shown after generation
-  const [strengthState, setStrengthState] = useState<{ label: string; color: string; text: string; width: string } | null>(null);
-  const [entropyBitsState, setEntropyBitsState] = useState<number | null>(null);
+  const [result, setResult] = useState<PasswordResult | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [fieldError, setFieldError] = useState<FieldError | null>(null);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copyRequest = useRef(0);
+  const copyButton = useRef<HTMLButtonElement>(null);
 
-  // --- Placeholder generation logic (replace with your actual crypto) ---
-  const handleGenerate = async () => {
-    if (!hasCharSetSelected) {
-      alert("Please select at least one character set (A-Z, a-z, 0-9, or symbols).");
-      return;
+  useEffect(() => {
+    if (result && window.matchMedia("(max-width: 45rem)").matches) {
+      copyButton.current?.scrollIntoView({ block: "nearest" });
     }
+  }, [result]);
+
+  const hasCharacters = Object.values(characters).some(Boolean);
+  const sliderLength = length === "" ? DEFAULT_LENGTH : Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Number(length)));
+  const sliderProgress = (sliderLength - MIN_LENGTH) / (MAX_LENGTH - MIN_LENGTH) * 100;
+
+  function clearResult() {
+    copyRequest.current += 1;
+    setCopyStatus("idle");
+    setShowPassword(false);
+    setResult(null);
+  }
+
+  function handleInput(event: FormEvent<HTMLFormElement>) {
+    const target = event.target;
+    if (fieldError && (fieldError.field === "generation" ||
+        (target instanceof HTMLInputElement && fieldError.field === target.name))) {
+      setFieldError(null);
+    }
+    clearResult();
+  }
+
+  async function handleGenerate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (generating || !hasCharacters) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const secret = String(formData.get("master-secret") ?? "").trim();
+    const website = String(formData.get("website") ?? "").trim();
+    const version = Number(formData.get("version"));
+    const size = Number(length);
+    const algorithm = formData.get("algorithm") as Algorithm;
+
+    function reportError(field: FieldError["field"], message: string) {
+      setFieldError({ field, message });
+      const control = form.elements.namedItem(field);
+      if (control instanceof HTMLInputElement) {
+        const details = control.closest("details");
+        if (details) details.open = true;
+        control.focus();
+      }
+    }
+
+    if (!secret) return reportError("master-secret", "Enter your master secret.");
+    if (!website) return reportError("website", "Enter a website or domain.");
+    if (!Number.isInteger(size) || size < MIN_LENGTH || size > MAX_LENGTH) {
+      return reportError("length", `Enter a whole number from ${MIN_LENGTH} to ${MAX_LENGTH}.`);
+    }
+    if (!Number.isSafeInteger(version) || version < 1) {
+      return reportError("version", "Enter a whole number of 1 or higher.");
+    }
+
+    clearResult();
+    setFieldError(null);
+    setGenerating(true);
+
     try {
-      const pwd = await generatePassword(
-        masterSecret.trim(),
-        website.trim(),
-        Number(version),
-        Number(length),
-        algorithm,
-        {
-          includeUppercase,
-          includeLowercase,
-          includeNumbers,
-          includeSymbols,
-        }
+      const password = await generatePassword(secret, website, version, size, algorithm, characters);
+      const poolSizes = characterOptions
+        .filter(({ key }) => characters[key])
+        .map(({ key }) => PASSWORD_CHARACTER_SETS[key].length);
+      const poolSize = poolSizes.reduce((sum, count) => sum + count, 0);
+      const formatBits = Math.ceil(
+        poolSizes.reduce((bits, count) => bits + Math.log2(count), 0) +
+        (size - poolSizes.length) * Math.log2(poolSize)
       );
-
-      setGeneratedPassword(pwd);
-      setCopied(false);
-
-      // Compute and store strength + entropy only after generation
-      const s = getStrength();
-      setStrengthState(s);
-      const poolSize =
-        (includeUppercase ? 26 : 0) +
-        (includeLowercase ? 26 : 0) +
-        (includeNumbers ? 10 : 0) +
-        (includeSymbols ? 30 : 0) || 26;
-      const entropy = Math.round(Math.log2(poolSize) * length);
-      setEntropyBitsState(entropy);
-    } catch (error) {
-      console.error(error);
-
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to generate password";
-
-      alert(message);
+      setResult({ password, formatBits });
+    } catch {
+      setFieldError({ field: "generation", message: "Password generation failed. Please try again." });
+    } finally {
+      setGenerating(false);
     }
-  };
+  }
 
-  const copyToClipboard = () => {
-    if (!generatedPassword) return;
-    navigator.clipboard.writeText(generatedPassword);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  async function copyPassword() {
+    if (!result) return;
+    const request = ++copyRequest.current;
+    try {
+      await navigator.clipboard.writeText(result.password);
+      if (copyRequest.current === request) setCopyStatus("copied");
+    } catch {
+      if (copyRequest.current === request) setCopyStatus("failed");
+    }
+  }
 
-  // --- Strength & Entropy Calculation (UI only) ---
-  const getStrength = () => {
-    let poolSize = 0;
-    if (includeUppercase) poolSize += 26;
-    if (includeLowercase) poolSize += 26;
-    if (includeNumbers) poolSize += 10;
-    if (includeSymbols) poolSize += 30;
-    if (poolSize === 0) poolSize = 26;
-
-    const entropy = Math.log2(poolSize) * length;
-    if (entropy >= 80) return { label: "Strong", color: "bg-emerald-500", text: "text-emerald-400", width: "w-full" };
-    if (entropy >= 50) return { label: "Good", color: "bg-yellow-500", text: "text-yellow-400", width: "w-3/4" };
-    return { label: "Weak", color: "bg-red-500", text: "text-red-400", width: "w-2/5" };
-  };
-  
+  const level = result ? (result.formatBits >= 80 ? 3 : result.formatBits >= 50 ? 2 : 1) : 0;
+  const rating = ["", "Limited", "Good", "Strong"][level];
 
   return (
-    <section className="relative bg-black px-6 py-32" id="generator">
-      {/* Subtle background glow */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/2 top-1/2 h-125 w-125 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600/10 blur-3xl" />
-      </div>
-
-      <div className="mx-auto max-w-5xl">
-        {/* --- Section Heading --- */}
-        <div className="mb-16 text-center">
-          <div className="mb-4 flex items-center justify-center gap-3 text-sm uppercase tracking-[0.25em] text-zinc-500">
-            <span className="h-px w-6 bg-white/10" />
-            Password Generator
-            <span className="h-px w-6 bg-white/10" />
-          </div>
-
-          <h2 className="text-4xl font-bold tracking-tight text-white md:text-6xl">
-            One secret. <br />
-            <span className="bg-linear-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-              Every password.
-            </span>
-          </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-500">
-            Deterministically generate strong, unique passwords for every website
-            without ever storing them.
-          </p>
+    <section id="generator" className="generator" aria-labelledby="generator-title">
+      <form className="generator-form" onSubmit={handleGenerate} onChange={handleInput} noValidate>
+        <div className="generator-heading">
+          <h2 id="generator-title">Create a password</h2>
+          <p>Use a long, unique passphrase as your master secret.</p>
         </div>
 
-        {/* --- Generator Card --- */}
-        <div className="rounded-3xl border border-white/10 bg-white/3 p-8 backdrop-blur-xl md:p-10">
-          {/* Row 1: Master Secret + Website */}
-          <div className="mb-6 grid gap-6 md:grid-cols-2">
-            <div>
-              <label className="mb-3 flex items-center gap-2 text-sm text-zinc-400">
-                <Key size={16} />
-                Master Secret
-              </label>
-              <div className="relative">
+        <fieldset className="generator-controls" disabled={!isHydrated || generating}>
+          <legend className="sr-only">Password settings</legend>
+          <div className="credential-grid">
+            <div className="field">
+              <label htmlFor="master-secret">Master secret</label>
+              <div className="field-shell with-icons">
+                <KeyRound size={17} className="field-icon" aria-hidden="true" />
                 <input
-                  type={showPassword ? "text" : "password"}
-                  value={masterSecret}
-                  onChange={(e) => setMasterSecret(e.target.value)}
-                  placeholder="Enter your master secret"
-                  className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white placeholder:text-zinc-600 outline-none transition-all focus:border-white/20 focus:ring-1 focus:ring-white/10"
+                  id="master-secret" name="master-secret" type={showSecret ? "text" : "password"}
+                  placeholder="Enter your secret" required autoComplete="off" autoCapitalize="off" spellCheck={false}
+                  aria-invalid={fieldError?.field === "master-secret"}
+                  aria-describedby={fieldError?.field === "master-secret" ? "master-secret-error master-secret-privacy" : "master-secret-privacy"}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                <button type="button" className="icon-button" aria-label={showSecret ? "Hide master secret" : "Show master secret"}
+                  onClick={() => setShowSecret(!showSecret)}>
+                  {showSecret ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
+              {fieldError?.field === "master-secret" && <p className="field-error" id="master-secret-error" role="alert">{fieldError.message}</p>}
+              <p className="field-hint secret-privacy" id="master-secret-privacy">
+                Your master secret stays in this browser. <Link href="/security">Learn about security</Link>
+              </p>
             </div>
-
-            <div>
-              <label className="mb-3 flex items-center gap-2 text-sm text-zinc-400">
-                <Globe size={16} />
-                Website
-              </label>
-              <input
-                type="text"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                placeholder="Enter the website"
-                className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white placeholder:text-zinc-600 outline-none transition-all focus:border-white/20 focus:ring-1 focus:ring-white/10"
-              />
+            <div className="field">
+              <label htmlFor="website">Website</label>
+              <div className="field-shell with-icons">
+                <Globe size={17} className="field-icon" aria-hidden="true" />
+                <input
+                  id="website" name="website" type="text" inputMode="url" placeholder="e.g. example.com"
+                  required autoComplete="off" autoCapitalize="off" spellCheck={false}
+                  aria-invalid={fieldError?.field === "website"}
+                  aria-describedby={fieldError?.field === "website" ? "website-error" : undefined}
+                />
+              </div>
+              {fieldError?.field === "website" && <p className="field-error" id="website-error" role="alert">{fieldError.message}</p>}
             </div>
           </div>
 
-          {/* Row 2: Version + Length + Algorithm (Dropdown) */}
-          <div className="mb-8 grid gap-6 md:grid-cols-3">
-            <div>
-              <label className="mb-3 flex items-center gap-2 text-sm text-zinc-400">
-                <Hash size={16} />
-                Version / Counter
-              </label>
+          <div className="length-setting">
+            <div className="length-heading">
+              <label htmlFor="length-slider">Password length</label>
               <input
-                type="number"
-                value={version}
-                onChange={(e) => setVersion(Number(e.target.value))}
-                min={1}
-                className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white outline-none transition-all focus:border-white/20 focus:ring-1 focus:ring-white/10"
+                className="length-value" id="length" name="length" type="number" inputMode="numeric"
+                aria-label="Password length in characters" min={MIN_LENGTH} max={MAX_LENGTH}
+                value={length} onChange={(event) => setLength(event.target.value)}
+                aria-invalid={fieldError?.field === "length"}
+                aria-describedby={fieldError?.field === "length" ? "length-error" : undefined}
               />
             </div>
-
-            <div>
-              <label className="mb-3 flex items-center gap-2 text-sm text-zinc-400">
-                <Ruler size={16} />
-                Password Length
-              </label>
-              <input
-                type="number"
-                value={length}
-                onChange={(e) => setLength(Number(e.target.value))}
-                min={6}
-                max={64}
-                className="w-full rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white outline-none transition-all focus:border-white/20 focus:ring-1 focus:ring-white/10"
-              />
-            </div>
-
-            <div>
-              <label className="mb-3 flex items-center gap-2 text-sm text-zinc-400">
-                <Layers size={16} />
-                Cryptography
-              </label>
-              <select
-                value={algorithm}
-                onChange={(e) => setAlgorithm(e.target.value as Algorithm)}
-                className="w-full cursor-pointer rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-white outline-none transition-all hover:border-white/20 focus:border-white/20 focus:ring-1 focus:ring-white/10"
-              >
-                <option value="argon2id">Argon2id (Recommended)</option>
-                <option value="sha256">SHA256</option>
-                <option value="sha512">SHA512</option>
-                <option value="pbkdf2">PBKDF2</option>
-              </select>
-            </div>
+            <input
+              id="length-slider" className="length-slider" type="range" min={MIN_LENGTH} max={MAX_LENGTH}
+              value={sliderLength} onChange={(event) => {
+                setLength(event.target.value);
+                if (fieldError?.field === "length") setFieldError(null);
+              }}
+              aria-valuetext={`${sliderLength} characters`}
+              style={{ "--range-progress": `${sliderProgress}%` } as CSSProperties}
+            />
+            {fieldError?.field === "length" && <p className="field-error" id="length-error" role="alert">{fieldError.message}</p>}
           </div>
 
-          {/* Row 3: Character Set Toggles */}
-          <div className="mb-8">
-            <p className="mb-3 text-sm text-zinc-400">Include character sets</p>
-            <div className="flex flex-wrap gap-3">
-              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/10">
-                <input
-                  type="checkbox"
-                  checked={includeUppercase}
-                  onChange={() => setIncludeUppercase(!includeUppercase)}
-                  className="h-4 w-4 rounded border-white/20 bg-black/50 text-blue-500 focus:ring-blue-500/50"
-                />
-                A-Z
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/10">
-                <input
-                  type="checkbox"
-                  checked={includeLowercase}
-                  onChange={() => setIncludeLowercase(!includeLowercase)}
-                  className="h-4 w-4 rounded border-white/20 bg-black/50 text-blue-500 focus:ring-blue-500/50"
-                />
-                a-z
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/10">
-                <input
-                  type="checkbox"
-                  checked={includeNumbers}
-                  onChange={() => setIncludeNumbers(!includeNumbers)}
-                  className="h-4 w-4 rounded border-white/20 bg-black/50 text-blue-500 focus:ring-blue-500/50"
-                />
-                0-9
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/10">
-                <input
-                  type="checkbox"
-                  checked={includeSymbols}
-                  onChange={() => setIncludeSymbols(!includeSymbols)}
-                  className="h-4 w-4 rounded border-white/20 bg-black/50 text-blue-500 focus:ring-blue-500/50"
-                />
-                !@#$
-              </label>
+          <fieldset className="character-setting">
+            <legend>Include characters</legend>
+            <div className="character-grid">
+              {characterOptions.map(({ key, sample, label }) => (
+                <label key={key} className="character-option">
+                  <input
+                    type="checkbox" checked={characters[key]}
+                    onChange={(event) => setCharacters({ ...characters, [key]: event.target.checked })}
+                  />
+                  <span className="character-check"><Check size={11} strokeWidth={3} aria-hidden="true" /></span>
+                  <span>{label}</span>
+                  <span className="character-sample" aria-hidden="true">{sample}</span>
+                </label>
+              ))}
             </div>
-            {!hasCharSetSelected && (
-              <p className="mt-2 text-sm text-rose-400">Please select at least one character set.</p>
+            {!hasCharacters && <p className="field-error" role="alert">Select at least one character set.</p>}
+          </fieldset>
+
+          <details className="advanced-settings">
+            <summary>
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              Advanced settings
+              <ChevronDown className="advanced-chevron" size={16} aria-hidden="true" />
+            </summary>
+            <div className="credential-grid advanced-grid">
+              <div className="field">
+                <label htmlFor="version">Version</label>
+                <div className="field-shell">
+                  <input id="version" name="version" type="number" inputMode="numeric" min={1} defaultValue={1}
+                    aria-invalid={fieldError?.field === "version"}
+                    aria-describedby={fieldError?.field === "version" ? "version-hint version-error" : "version-hint"} />
+                </div>
+                <p className="field-hint" id="version-hint">Increase to rotate a password.</p>
+                {fieldError?.field === "version" && <p className="field-error" id="version-error" role="alert">{fieldError.message}</p>}
+              </div>
+              <div className="field">
+                <label htmlFor="algorithm">Algorithm</label>
+                <div className="field-shell select-shell">
+                  <select id="algorithm" name="algorithm" defaultValue="argon2id">
+                    <option value="argon2id">Argon2id (recommended)</option>
+                    <option value="sha256">SHA-256</option>
+                    <option value="sha512">SHA-512</option>
+                    <option value="pbkdf2">PBKDF2</option>
+                  </select>
+                  <ChevronDown size={15} aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+          </details>
+        </fieldset>
+
+        {fieldError?.field === "generation" && <p className="field-error" role="alert">{fieldError.message}</p>}
+        <button className="primary-button generate-button" type="submit" disabled={!isHydrated || generating || !hasCharacters}>
+          {generating ? <LoaderCircle className="loading-icon" size={18} aria-hidden="true" /> : <KeyRound size={18} aria-hidden="true" />}
+          {generating ? "Generating…" : "Generate password"}
+          <ArrowRight className="generate-arrow" size={18} aria-hidden="true" />
+        </button>
+        <noscript><p className="field-error">Enable JavaScript to generate passwords in your browser.</p></noscript>
+      </form>
+
+      <section className="result-panel" aria-labelledby="result-title">
+        <div className="result-heading">
+          <span className="result-icon" aria-hidden="true" data-testid="result-lock" data-state={result ? "ready" : "idle"}>
+            <span className="result-lock">
+              <span className="result-lock-shackle" />
+              <span className="result-lock-body" />
+            </span>
+          </span>
+          <h2 id="result-title">Your password</h2>
+        </div>
+
+        <div className="result-content">
+          <div className="result-value">
+            {result ? (
+              <>
+                <input aria-label="Generated password" type={showPassword ? "text" : "password"} value={result.password}
+                  readOnly spellCheck={false} autoComplete="off" />
+                <button className="icon-button" type="button" aria-label={showPassword ? "Hide generated password" : "Show generated password"}
+                  onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </>
+            ) : (
+              <span className="empty-dots" aria-hidden="true" />
             )}
           </div>
 
-          {/* --- Generate Button --- */}
-          <button
-            onClick={handleGenerate}
-            disabled={!hasCharSetSelected}
-            className={
-              `group w-full rounded-2xl py-4 font-medium text-white shadow-lg transition-all active:scale-[0.98] ` +
-              (hasCharSetSelected
-                ? "bg-linear-to-r from-blue-600 to-purple-600 shadow-blue-500/25 hover:scale-[1.02] hover:shadow-blue-500/40"
-                : "bg-white/5 text-zinc-400 cursor-not-allowed opacity-60")
-            }
-          >
-            <span className="flex items-center justify-center gap-2">
-              <Shield size={18} />
-              Generate Password
-            </span>
+          {result ? (
+            <div className="format-estimate">
+              <div className="format-heading"><span>Format estimate</span><strong>{rating} · {result.formatBits} bits max</strong></div>
+              <div className="format-meter" data-level={level} aria-hidden="true"><span /><span /><span /></div>
+              <p>Based on character choices. Security also depends on your master secret.</p>
+            </div>
+          ) : (
+            <p className="result-hint">Your password will appear here.</p>
+          )}
+
+          <button ref={copyButton} className="copy-button" type="button" onClick={copyPassword} disabled={!result}>
+            {copyStatus === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copyStatus === "copied" ? "Copied" : "Copy password"}
           </button>
-
-          {/* --- Result Area --- */}
-          {generatedPassword && (
-            <div className="mt-8 rounded-2xl border border-white/10 bg-black/40 p-5 transition-all">
-              <div className="mb-2 flex items-center justify-between text-sm text-zinc-500">
-                <span>Generated Password</span>
-                <span className="flex items-center gap-2 font-mono text-xs text-zinc-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-green-500/50" />
-                  {entropyBitsState ?? "--"} bits
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div
-                    className="font-mono text-lg tracking-wide text-white whitespace-nowrap overflow-x-auto pr-2 password-scroll"
-                    tabIndex={0}
-                    role="textbox"
-                    aria-readonly
-                  >
-                    {showPassword1 ? generatedPassword : "•".repeat(generatedPassword.length)}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setShowPassword1(!showPassword1)}
-                    className="rounded-xl p-2 text-zinc-500 transition hover:bg-white/5 hover:text-white"
-                  >
-                    {showPassword1 ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                  <button
-                    onClick={copyToClipboard}
-                    className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-zinc-300 transition hover:bg-white/5"
-                  >
-                    {copied ? <Check size={16} /> : <Copy size={16} />}
-                    {copied ? "Copied" : "Copy"}
-                  </button>
-                </div>
-              </div>
-
-              {/* Strength Bar */}
-              <div className="mt-4 flex items-center gap-4">
-                <span className="text-xs font-medium text-zinc-500">Strength</span>
-                <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${(strengthState?.color) ?? "bg-white/10"}`}
-                    style={{ width: (strengthState?.width) ?? "w-0" }}
-                  />
-                </div>
-                <span className={`text-xs font-semibold ${(strengthState?.text) ?? "text-zinc-400"}`}>
-                  {strengthState?.label ?? "--"}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Empty state placeholder if no password generated */}
-          {!generatedPassword && (
-            <div className="mt-8 rounded-2xl border border-white/5 bg-black/20 p-5 text-center">
-              <p className="text-sm text-zinc-600">
-                Enter your details and click generate to create your secure password.
-              </p>
-            </div>
-          )}
-
-          {/* Trust Footer */}
-          <p className="mt-6 text-center text-xs text-zinc-600">
-            🔒 Your master secret never leaves your browser. All derivation happens client-side.
-          </p>
+          <div className="sr-only" role="status">
+            {generating ? "Generating password." : result ? (copyStatus === "copied" ? "Password copied." : "Password generated.") : ""}
+          </div>
+          {copyStatus === "failed" && <p className="copy-error" role="alert">Clipboard unavailable. Reveal the password to copy it manually.</p>}
         </div>
-      </div>
+
+        <p className="result-privacy"><ShieldCheck size={17} aria-hidden="true" /> Generated locally in your browser</p>
+      </section>
     </section>
   );
 }

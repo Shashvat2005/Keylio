@@ -6,10 +6,19 @@ export type Algorithm =
   | "pbkdf2"
   | "argon2id";
 
-const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const LOWER = "abcdefghijklmnopqrstuvwxyz";
-const NUMBERS = "0123456789";
-const SYMBOLS = "!@#$%^&*()-_=+[]{}<>?";
+export const PASSWORD_CHARACTER_SETS = {
+  includeUppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  includeLowercase: "abcdefghijklmnopqrstuvwxyz",
+  includeNumbers: "0123456789",
+  includeSymbols: "!@#$%^&*()-_=+[]{}<>?",
+} as const;
+
+const {
+  includeUppercase: UPPER,
+  includeLowercase: LOWER,
+  includeNumbers: NUMBERS,
+  includeSymbols: SYMBOLS,
+} = PASSWORD_CHARACTER_SETS;
 
 function normalizeDomain(input: string): string {
   try {
