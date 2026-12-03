@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, KeyRound } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { SITE } from "@/constants/site";
 
@@ -19,7 +19,7 @@ export default function Header() {
     <header className="site-header">
       <div className="site-container header-inner">
         <Link href="/" className="wordmark">
-          <span className="brand-icon"><LockKeyhole size={19} aria-hidden="true" /></span>
+          <span className="brand-icon"><KeyRound size={19} aria-hidden="true" /></span>
           {SITE.name}
         </Link>
         <nav className="site-nav" aria-label="Main navigation">

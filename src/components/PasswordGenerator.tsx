@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, Check, ChevronDown, Copy, Eye, EyeOff, Globe,
-  KeyRound, LoaderCircle, ShieldCheck, SlidersHorizontal,
+  ArrowRight, Check, ChevronDown, Copy, Eye, EyeOff, Globe, ListFilter,
+  KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, SlidersHorizontal,
 } from "lucide-react";
 import { generatePassword, PASSWORD_CHARACTER_SETS } from "@/lib/password";
 import type { Algorithm } from "@/lib/password";
@@ -13,6 +13,7 @@ import type { Algorithm } from "@/lib/password";
 const MIN_LENGTH = 6;
 const MAX_LENGTH = 64;
 const DEFAULT_LENGTH = 16;
+const characterSlots = Array.from({ length: MAX_LENGTH }, (_, index) => index);
 
 const characterOptions = [
   { key: "includeUppercase", sample: "A–Z", label: "Uppercase" },
@@ -52,7 +53,8 @@ export default function PasswordGenerator() {
     }
   }, [result]);
 
-  const hasCharacters = Object.values(characters).some(Boolean);
+  const characterSetCount = Object.values(characters).filter(Boolean).length;
+  const hasCharacters = characterSetCount > 0;
   const sliderLength = length === "" ? DEFAULT_LENGTH : Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Number(length)));
   const sliderProgress = (sliderLength - MIN_LENGTH) / (MAX_LENGTH - MIN_LENGTH) * 100;
 
@@ -136,6 +138,7 @@ export default function PasswordGenerator() {
     }
   }
 
+  const resultState = generating ? "generating" : result ? "ready" : "idle";
   const level = result ? (result.formatBits >= 80 ? 3 : result.formatBits >= 50 ? 2 : 1) : 0;
   const rating = ["", "Limited", "Good", "Strong"][level];
 
@@ -144,7 +147,7 @@ export default function PasswordGenerator() {
       <form className="generator-form" onSubmit={handleGenerate} onChange={handleInput} noValidate>
         <div className="generator-heading">
           <h2 id="generator-title">Create a password</h2>
-          <p>Use a long, unique passphrase as your master secret.</p>
+          <p>Use a long, unique passphrase.</p>
         </div>
 
         <fieldset className="generator-controls" disabled={!isHydrated || generating}>
@@ -166,9 +169,6 @@ export default function PasswordGenerator() {
                 </button>
               </div>
               {fieldError?.field === "master-secret" && <p className="field-error" id="master-secret-error" role="alert">{fieldError.message}</p>}
-              <p className="field-hint secret-privacy" id="master-secret-privacy">
-                Your master secret stays in this browser. <Link href="/security">Learn about security</Link>
-              </p>
             </div>
             <div className="field">
               <label htmlFor="website">Website</label>
@@ -183,48 +183,60 @@ export default function PasswordGenerator() {
               </div>
               {fieldError?.field === "website" && <p className="field-error" id="website-error" role="alert">{fieldError.message}</p>}
             </div>
+            <p className="field-hint secret-privacy" id="master-secret-privacy">
+              Your secret stays in this browser. <Link href="/security">Learn about security</Link>
+            </p>
           </div>
 
-          <div className="length-setting">
-            <div className="length-heading">
-              <label htmlFor="length-slider">Password length</label>
+          <details className="password-format">
+            <summary>
+              <ListFilter size={17} aria-hidden="true" />
+              <span>Password format</span>
+              <span className="format-summary">{sliderLength} characters · {characterSetCount} {characterSetCount === 1 ? "set" : "sets"}</span>
+              <ChevronDown className="advanced-chevron" size={16} aria-hidden="true" />
+            </summary>
+            <div className="length-setting">
+              <div className="length-heading">
+                <label htmlFor="length-slider">Password length</label>
+                <input
+                  className="length-value" id="length" name="length" type="number" inputMode="numeric"
+                  aria-label="Password length in characters" min={MIN_LENGTH} max={MAX_LENGTH}
+                  value={length} onChange={(event) => setLength(event.target.value)}
+                  aria-invalid={fieldError?.field === "length"}
+                  aria-describedby={fieldError?.field === "length" ? "length-error" : undefined}
+                />
+              </div>
               <input
-                className="length-value" id="length" name="length" type="number" inputMode="numeric"
-                aria-label="Password length in characters" min={MIN_LENGTH} max={MAX_LENGTH}
-                value={length} onChange={(event) => setLength(event.target.value)}
-                aria-invalid={fieldError?.field === "length"}
-                aria-describedby={fieldError?.field === "length" ? "length-error" : undefined}
+                id="length-slider" className="length-slider" type="range" min={MIN_LENGTH} max={MAX_LENGTH}
+                value={sliderLength} onChange={(event) => {
+                  setLength(event.target.value);
+                  if (fieldError?.field === "length") setFieldError(null);
+                }}
+                aria-valuetext={`${sliderLength} characters`}
+                style={{ "--range-progress": `${sliderProgress}%` } as CSSProperties}
               />
+              <div className="range-limits" aria-hidden="true"><span>{MIN_LENGTH}</span><span>{MAX_LENGTH}</span></div>
+              {fieldError?.field === "length" && <p className="field-error" id="length-error" role="alert">{fieldError.message}</p>}
             </div>
-            <input
-              id="length-slider" className="length-slider" type="range" min={MIN_LENGTH} max={MAX_LENGTH}
-              value={sliderLength} onChange={(event) => {
-                setLength(event.target.value);
-                if (fieldError?.field === "length") setFieldError(null);
-              }}
-              aria-valuetext={`${sliderLength} characters`}
-              style={{ "--range-progress": `${sliderProgress}%` } as CSSProperties}
-            />
-            {fieldError?.field === "length" && <p className="field-error" id="length-error" role="alert">{fieldError.message}</p>}
-          </div>
 
-          <fieldset className="character-setting">
-            <legend>Include characters</legend>
-            <div className="character-grid">
-              {characterOptions.map(({ key, sample, label }) => (
-                <label key={key} className="character-option">
-                  <input
-                    type="checkbox" checked={characters[key]}
-                    onChange={(event) => setCharacters({ ...characters, [key]: event.target.checked })}
-                  />
-                  <span className="character-check"><Check size={11} strokeWidth={3} aria-hidden="true" /></span>
-                  <span>{label}</span>
-                  <span className="character-sample" aria-hidden="true">{sample}</span>
-                </label>
-              ))}
-            </div>
-            {!hasCharacters && <p className="field-error" role="alert">Select at least one character set.</p>}
-          </fieldset>
+            <fieldset className="character-setting">
+              <legend>Include characters</legend>
+              <div className="character-grid">
+                {characterOptions.map(({ key, sample, label }) => (
+                  <label key={key} className="character-option">
+                    <input
+                      type="checkbox" checked={characters[key]}
+                      onChange={(event) => setCharacters({ ...characters, [key]: event.target.checked })}
+                    />
+                    <span className="character-check"><Check size={11} strokeWidth={3} aria-hidden="true" /></span>
+                    <span>{label}</span>
+                    <span className="character-sample" aria-hidden="true">{sample}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </details>
+          {!hasCharacters && <p className="field-error" role="alert">Select at least one character set.</p>}
 
           <details className="advanced-settings">
             <summary>
@@ -268,15 +280,21 @@ export default function PasswordGenerator() {
         <noscript><p className="field-error">Enable JavaScript to generate passwords in your browser.</p></noscript>
       </form>
 
-      <section className="result-panel" aria-labelledby="result-title">
+      <section className="result-panel" aria-labelledby="result-title" data-state={resultState}>
         <div className="result-heading">
-          <span className="result-icon" aria-hidden="true" data-testid="result-lock" data-state={result ? "ready" : "idle"}>
-            <span className="result-lock">
-              <span className="result-lock-shackle" />
-              <span className="result-lock-body" />
-            </span>
+          <h2 id="result-title"><LockKeyhole size={20} aria-hidden="true" /> Your password</h2>
+          <span className="result-state">
+            {generating ? "Generating" : result ? "Ready" : "Waiting for input"}
           </span>
-          <h2 id="result-title">Your password</h2>
+        </div>
+
+        <div className="character-display" aria-hidden="true">
+          <div className="character-matrix">
+            {characterSlots.map((index) => (
+              <span key={index} data-filled={index < sliderLength ? "" : undefined} />
+            ))}
+          </div>
+          <span>{sliderLength} characters</span>
         </div>
 
         <div className="result-content">
@@ -291,7 +309,7 @@ export default function PasswordGenerator() {
                 </button>
               </>
             ) : (
-              <span className="empty-dots" aria-hidden="true" />
+              <span className="result-placeholder">Password appears here</span>
             )}
           </div>
 
@@ -301,9 +319,7 @@ export default function PasswordGenerator() {
               <div className="format-meter" data-level={level} aria-hidden="true"><span /><span /><span /></div>
               <p>Based on character choices. Security also depends on your master secret.</p>
             </div>
-          ) : (
-            <p className="result-hint">Your password will appear here.</p>
-          )}
+          ) : null}
 
           <button ref={copyButton} className="copy-button" type="button" onClick={copyPassword} disabled={!result}>
             {copyStatus === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

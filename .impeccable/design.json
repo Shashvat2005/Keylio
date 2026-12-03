@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T11:59:15.162Z",
+  "title": "Design System for Keylio",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Lilac Canvas",
+        "tonalRamp": [
+          "oklch(15% 0.015 298.6)",
+          "oklch(26% 0.015 298.6)",
+          "oklch(38% 0.015 298.6)",
+          "oklch(49% 0.015 298.6)",
+          "oklch(61% 0.015 298.6)",
+          "oklch(72% 0.015 298.6)",
+          "oklch(84% 0.015 298.6)",
+          "oklch(95% 0.015 298.6)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Near-White Surface",
+        "tonalRamp": [
+          "oklch(15% 0.008 301.4)",
+          "oklch(26% 0.008 301.4)",
+          "oklch(38% 0.008 301.4)",
+          "oklch(49% 0.008 301.4)",
+          "oklch(61% 0.008 301.4)",
+          "oklch(72% 0.008 301.4)",
+          "oklch(84% 0.008 301.4)",
+          "oklch(95% 0.008 301.4)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Plum Ink",
+        "tonalRamp": [
+          "oklch(15% 0.062 295.3)",
+          "oklch(26% 0.062 295.3)",
+          "oklch(38% 0.062 295.3)",
+          "oklch(49% 0.062 295.3)",
+          "oklch(61% 0.062 295.3)",
+          "oklch(72% 0.062 295.3)",
+          "oklch(84% 0.062 295.3)",
+          "oklch(95% 0.062 295.3)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Plum",
+        "tonalRamp": [
+          "oklch(15% 0.048 301.9)",
+          "oklch(26% 0.048 301.9)",
+          "oklch(38% 0.048 301.9)",
+          "oklch(49% 0.048 301.9)",
+          "oklch(61% 0.048 301.9)",
+          "oklch(72% 0.048 301.9)",
+          "oklch(84% 0.048 301.9)",
+          "oklch(95% 0.048 301.9)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Light Rule",
+        "tonalRamp": [
+          "oklch(15% 0.036 303.7)",
+          "oklch(26% 0.036 303.7)",
+          "oklch(38% 0.036 303.7)",
+          "oklch(49% 0.036 303.7)",
+          "oklch(61% 0.036 303.7)",
+          "oklch(72% 0.036 303.7)",
+          "oklch(84% 0.036 303.7)",
+          "oklch(95% 0.036 303.7)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Violet Accent",
+        "tonalRamp": [
+          "oklch(15% 0.187 293.2)",
+          "oklch(26% 0.187 293.2)",
+          "oklch(38% 0.187 293.2)",
+          "oklch(49% 0.187 293.2)",
+          "oklch(61% 0.187 293.2)",
+          "oklch(72% 0.187 293.2)",
+          "oklch(84% 0.187 293.2)",
+          "oklch(95% 0.187 293.2)"
+        ]
+      },
+      "accent-soft": {
+        "role": "secondary",
+        "displayName": "Soft Lilac",
+        "tonalRamp": [
+          "oklch(15% 0.032 303.5)",
+          "oklch(26% 0.032 303.5)",
+          "oklch(38% 0.032 303.5)",
+          "oklch(49% 0.032 303.5)",
+          "oklch(61% 0.032 303.5)",
+          "oklch(72% 0.032 303.5)",
+          "oklch(84% 0.032 303.5)",
+          "oklch(95% 0.032 303.5)"
+        ]
+      },
+      "screen": {
+        "role": "neutral",
+        "displayName": "Midnight Purple",
+        "tonalRamp": [
+          "oklch(15% 0.070 294.2)",
+          "oklch(26% 0.070 294.2)",
+          "oklch(38% 0.070 294.2)",
+          "oklch(49% 0.070 294.2)",
+          "oklch(61% 0.070 294.2)",
+          "oklch(72% 0.070 294.2)",
+          "oklch(84% 0.070 294.2)",
+          "oklch(95% 0.070 294.2)"
+        ]
+      },
+      "screen-inset": {
+        "role": "neutral",
+        "displayName": "Deep Purple Inset",
+        "tonalRamp": [
+          "oklch(15% 0.054 296.3)",
+          "oklch(26% 0.054 296.3)",
+          "oklch(38% 0.054 296.3)",
+          "oklch(49% 0.054 296.3)",
+          "oklch(61% 0.054 296.3)",
+          "oklch(72% 0.054 296.3)",
+          "oklch(84% 0.054 296.3)",
+          "oklch(95% 0.054 296.3)"
+        ]
+      },
+      "screen-ink": {
+        "role": "neutral",
+        "displayName": "Pale Readout Text",
+        "tonalRamp": [
+          "oklch(15% 0.014 308.3)",
+          "oklch(26% 0.014 308.3)",
+          "oklch(38% 0.014 308.3)",
+          "oklch(49% 0.014 308.3)",
+          "oklch(61% 0.014 308.3)",
+          "oklch(72% 0.014 308.3)",
+          "oklch(84% 0.014 308.3)",
+          "oklch(95% 0.014 308.3)"
+        ]
+      },
+      "screen-muted": {
+        "role": "neutral",
+        "displayName": "Muted Lavender",
+        "tonalRamp": [
+          "oklch(15% 0.054 302.0)",
+          "oklch(26% 0.054 302.0)",
+          "oklch(38% 0.054 302.0)",
+          "oklch(49% 0.054 302.0)",
+          "oklch(61% 0.054 302.0)",
+          "oklch(72% 0.054 302.0)",
+          "oklch(84% 0.054 302.0)",
+          "oklch(95% 0.054 302.0)"
+        ]
+      },
+      "screen-rule": {
+        "role": "neutral",
+        "displayName": "Dark Rule",
+        "tonalRamp": [
+          "oklch(15% 0.072 301.6)",
+          "oklch(26% 0.072 301.6)",
+          "oklch(38% 0.072 301.6)",
+          "oklch(49% 0.072 301.6)",
+          "oklch(61% 0.072 301.6)",
+          "oklch(72% 0.072 301.6)",
+          "oklch(84% 0.072 301.6)",
+          "oklch(95% 0.072 301.6)"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Yellow-Green Signal",
+        "tonalRamp": [
+          "oklch(15% 0.169 121.9)",
+          "oklch(26% 0.169 121.9)",
+          "oklch(38% 0.169 121.9)",
+          "oklch(49% 0.169 121.9)",
+          "oklch(61% 0.169 121.9)",
+          "oklch(72% 0.169 121.9)",
+          "oklch(84% 0.169 121.9)",
+          "oklch(95% 0.169 121.9)"
+        ]
+      },
+      "signal-hover": {
+        "role": "primary",
+        "displayName": "Light Yellow-Green",
+        "tonalRamp": [
+          "oklch(15% 0.110 118.1)",
+          "oklch(26% 0.110 118.1)",
+          "oklch(38% 0.110 118.1)",
+          "oklch(49% 0.110 118.1)",
+          "oklch(61% 0.110 118.1)",
+          "oklch(72% 0.110 118.1)",
+          "oklch(84% 0.110 118.1)",
+          "oklch(95% 0.110 118.1)"
+        ]
+      },
+      "screen-hover": {
+        "role": "neutral",
+        "displayName": "Midnight Purple Hover",
+        "tonalRamp": [
+          "oklch(15% 0.092 299.7)",
+          "oklch(26% 0.092 299.7)",
+          "oklch(38% 0.092 299.7)",
+          "oklch(49% 0.092 299.7)",
+          "oklch(61% 0.092 299.7)",
+          "oklch(72% 0.092 299.7)",
+          "oklch(84% 0.092 299.7)",
+          "oklch(95% 0.092 299.7)"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Berry Error",
+        "tonalRamp": [
+          "oklch(15% 0.160 7.3)",
+          "oklch(26% 0.160 7.3)",
+          "oklch(38% 0.160 7.3)",
+          "oklch(49% 0.160 7.3)",
+          "oklch(61% 0.160 7.3)",
+          "oklch(72% 0.160 7.3)",
+          "oklch(84% 0.160 7.3)",
+          "oklch(95% 0.160 7.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Generator hero headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Reading-page title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Console and article section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and general interface text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and fieldset legends."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Monospaced matrix count and related numeric values."
+      }
+    },
+    "shadows": [
+      {
+        "name": "range-thumb-outline",
+        "value": "0 0 0 1px var(--accent)",
+        "purpose": "Outlines the range thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "matrix-activation",
+        "value": ".45s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Transitions filled matrix cells to yellow-green on generation when motion is allowed."
+      },
+      {
+        "name": "generation-spinner",
+        "value": ".9s linear infinite",
+        "purpose": "Rotates the generation icon when motion is allowed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "character-sample-hide",
+        "value": "67rem"
+      },
+      {
+        "name": "credential-stack",
+        "value": "54rem"
+      },
+      {
+        "name": "console-stack",
+        "value": "45rem"
+      },
+      {
+        "name": "narrow-character-sample-hide",
+        "value": "22rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Generate button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Submits the generator settings from the light surface.",
+      "html": "<button class=\"ds-generate\" type=\"button\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 2 9.6 13.4m5.9-5.9L19 11l3-3-3.5-3.5M10 16.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z\"/></svg> Generate password <span class=\"ds-generate-arrow\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></span></button>",
+      "css": ".ds-generate{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:48px;padding:.6rem .9rem;border:1px solid transparent;border-radius:7px;font:750 .9rem system-ui,sans-serif;box-sizing:border-box;cursor:pointer;justify-content:start;background:var(--screen, #251a40);color:var(--signal, #dafe74)}.ds-generate-arrow{margin-inline-start:auto;display:flex}.ds-generate:hover{background:var(--screen-hover, #3d285d)}.ds-generate:focus-visible{outline:2px solid var(--accent, #592caa);outline-offset:4px}.ds-generate:disabled{background:var(--accent-soft, #eee5fc);color:var(--muted, #5d526f);cursor:default}"
+    },
+    {
+      "name": "Copy button",
+      "kind": "button",
+      "refersTo": "button-copy",
+      "description": "Copies the generated password from the dark readout.",
+      "html": "<div class=\"ds-copy-surface\"><button class=\"ds-copy\" type=\"button\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg> Copy password</button></div>",
+      "css": ".ds-copy-surface{background:var(--screen, #251a40);padding:1rem}.ds-copy{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:48px;padding:.6rem .9rem;border:1px solid transparent;border-radius:7px;font:750 .9rem system-ui,sans-serif;box-sizing:border-box;cursor:pointer;background:var(--signal, #dafe74);color:var(--ink, #221839)}.ds-copy:hover:not(:disabled){background:var(--signal-hover, #edffa9)}.ds-copy:focus-visible{outline:2px solid var(--signal, #dafe74);outline-offset:4px}.ds-copy:disabled{border-color:var(--screen-rule, #55446f);background:transparent;color:var(--screen-muted, #cec0e6);cursor:default}"
+    },
+    {
+      "name": "Website field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "A labeled input on the light surface.",
+      "html": "<label class=\"ds-website\">Website<input type=\"text\" inputmode=\"url\" placeholder=\"e.g. example.com\"></label>",
+      "css": ".ds-website{display:grid;gap:.4rem;font:700 .875rem system-ui,sans-serif;color:var(--ink, #221839)}.ds-website input{box-sizing:border-box;width:100%;min-height:46px;padding:.5rem .7rem;border:1px solid var(--rule, #c9bfd8);border-radius:7px;background:var(--canvas, #f2effa);color:inherit;font:1rem/1.55 system-ui,sans-serif}.ds-website input::placeholder{color:var(--muted, #5d526f);opacity:1}.ds-website input:focus-visible{border-color:var(--accent, #592caa);outline:2px solid var(--accent, #592caa);outline-offset:0px}.ds-website input[aria-invalid=\"true\"]{border-color:var(--error, #9f244b)}"
+    },
+    {
+      "name": "Character option",
+      "kind": "chip",
+      "refersTo": "chip-character",
+      "description": "A selectable character set with a label and sample.",
+      "html": "<label class=\"ds-character-option\"><input type=\"checkbox\" checked><span class=\"ds-character-check\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m20 6-11 11-5-5\"/></svg></span><span>Uppercase</span><span class=\"ds-character-sample\" aria-hidden=\"true\">A–Z</span></label>",
+      "css": ".ds-character-option{position:relative;display:flex;align-items:center;gap:.35rem;box-sizing:border-box;min-height:44px;padding:.4rem .45rem;border:1px solid var(--rule, #c9bfd8);border-radius:7px;background:var(--canvas, #f2effa);color:var(--ink, #221839);cursor:pointer;font:650 .77rem system-ui,sans-serif}.ds-character-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}.ds-character-option:has(:checked){background:var(--accent-soft, #eee5fc);border-color:#b49acb}.ds-character-option:hover{border-color:var(--accent, #592caa)}.ds-character-option:has(:focus-visible){outline:2px solid var(--accent, #592caa);outline-offset:3px}.ds-character-check{display:grid;place-items:center;box-sizing:border-box;width:14px;height:14px;flex:0 0 14px;border:1px solid var(--muted, #5d526f);border-radius:3px;color:transparent}.ds-character-option :checked+.ds-character-check{background:var(--accent, #592caa);border-color:var(--accent, #592caa);color:white}.ds-character-sample{margin-inline-start:auto;color:var(--muted, #5d526f);font:.68rem/1 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace)}@media(forced-colors:active){.ds-character-check{forced-color-adjust:none;border-color:ButtonText}.ds-character-option :checked+.ds-character-check{color:HighlightText;background:Highlight;border-color:Highlight}}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "description": "Marks the active route with a violet underline.",
+      "html": "<nav class=\"ds-site-nav\" aria-label=\"Main navigation\"><a href=\"/\" aria-current=\"page\">Generator</a><a href=\"/how-it-works\">How it works</a><a href=\"/security\">Security</a></nav>",
+      "css": ".ds-site-nav{display:flex;align-items:center;gap:clamp(.75rem,3vw,2.4rem);font:650 .875rem system-ui,sans-serif}.ds-site-nav a{display:grid;place-items:center;position:relative;min-height:44px;color:var(--muted, #5d526f);text-decoration:none;white-space:nowrap}.ds-site-nav a:hover,.ds-site-nav a[aria-current=\"page\"]{color:var(--accent, #592caa)}.ds-site-nav a[aria-current=\"page\"]::after{content:\"\";position:absolute;inset:auto 0 2px;height:2px;background:currentColor}.ds-site-nav a:focus-visible{outline:2px solid var(--accent, #592caa);outline-offset:4px}"
+    },
+    {
+      "name": "Generator enclosure",
+      "kind": "card",
+      "refersTo": "card-generator",
+      "description": "Joins the light form and dark readout in a single ruled frame.",
+      "html": "<section class=\"ds-generator\"><div class=\"ds-generator-work\"><h2>Create a password</h2></div><div class=\"ds-generator-result\"><h2>Your password</h2></div></section>",
+      "css": ".ds-generator{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);border:1px solid var(--rule, #c9bfd8);border-radius:var(--radius,14px);background:var(--surface, #fbf9ff);color:var(--ink, #221839)}.ds-generator-work,.ds-generator-result{padding:clamp(1.25rem,3vw,2.25rem)}.ds-generator-result{color:var(--screen-ink, #faf5ff);background:var(--screen, #251a40);border-radius:0 calc(var(--radius,14px) - 1px) calc(var(--radius,14px) - 1px) 0}.ds-generator h2{margin:0;font:720 1.55rem/1.15 var(--display, Bricolage, system-ui, sans-serif);letter-spacing:-.025em}@media(max-width:54rem){.ds-generator{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}@media(max-width:45rem){.ds-generator{grid-template-columns:minmax(0,1fr)}.ds-generator-work,.ds-generator-result{padding:1rem}.ds-generator-result{border-radius:0 0 calc(var(--radius,14px) - 1px) calc(var(--radius,14px) - 1px)}.ds-generator-result h2{font-size:1.35rem}}"
+    },
+    {
+      "name": "Password character matrix",
+      "kind": "custom",
+      "refersTo": "readout-panel",
+      "description": "Visualizes the configured length and its ready state.",
+      "html": "<div class=\"ds-matrix-panel\" data-state=\"ready\"><div class=\"ds-character-display\" aria-hidden=\"true\"><div class=\"ds-character-matrix\"><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><span>16 characters</span></div></div>",
+      "css": ".ds-matrix-panel{background:var(--screen, #251a40);padding:clamp(1.25rem,3vw,2.25rem)}.ds-character-display{display:grid;gap:.65rem;padding-block:1.6rem;color:var(--screen-muted, #cec0e6);font:.76rem/1.2 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace)}.ds-character-matrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:clamp(3px,.45vw,7px)}.ds-character-matrix>span{height:clamp(.55rem,1.3vw,1.1rem);border-radius:2px;background:#3a2a57}.ds-character-matrix [data-filled]{background:#ac87e8}.ds-matrix-panel[data-state=\"ready\"] [data-filled]{background:var(--signal, #dafe74)}@media(prefers-reduced-motion:no-preference){.ds-matrix-panel[data-state=\"ready\"] [data-filled]{animation:ds-activate .45s cubic-bezier(.16,1,.3,1) both}}@keyframes ds-activate{from{background:#ac87e8}to{background:var(--signal, #dafe74)}}@media(max-width:45rem){.ds-matrix-panel{padding:1rem}.ds-character-display{padding-block:.95rem}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Electronic Instrument Bench",
+    "overview": "A light work surface holds the inputs and settings. A midnight-purple readout holds the result and its status. Both sides share one enclosure, so the controls and their feedback stay visually connected.\n\nThe reading pages carry the same type, lilac canvas, and thin rules into a quieter layout. A dark panel groups the three stages of processing on the Security page.",
+    "keyCharacteristics": [
+      "Lilac work surfaces with thin purple rules",
+      "Bricolage Grotesque headings and monospaced values",
+      "Yellow-green actions and readout signals",
+      "A character matrix that responds to the configured length and result state"
+    ],
+    "rules": [
+      {
+        "name": "The Ready Signal Rule",
+        "body": "Configured matrix cells are violet until a result is ready. When a result is ready, those cells and the result status turn yellow-green.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tonal Depth Rule",
+        "body": "Use the surface, screen, and inset fills with thin rules to separate the console's working areas.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep labels and the selected checkmark visible in character controls.",
+      "Do use violet focus rings on light surfaces and yellow-green focus rings inside the readout."
+    ],
+    "donts": [
+      "Don't show the matrix's ready color before a result exists.",
+      "Don't enable Copy before a password is available."
+    ]
+  }
+}
