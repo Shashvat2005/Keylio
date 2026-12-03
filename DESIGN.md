@@ -139,7 +139,7 @@ The reading pages carry the same type, lilac canvas, and thin rules into a quiet
 
 Bricolage Grotesque sets the wordmark and headings. Platform sans-serif carries labels, buttons, and prose. Monospace identifies password values, the matrix count, and range values.
 
-- The generator hero uses the display style. Reading-page titles use the larger headline style and sit within 13 characters of measure.
+- The generator hero uses the display style. Reading-page titles use the larger headline style and have a maximum width of 13ch.
 - Section titles use the smaller display weight. Reading-page section titles grow from 1.55rem to 2.3rem with viewport width.
 - Body copy uses a 1.55 line height. Guide paragraphs and numbered instructions cap at 68ch.
 
@@ -181,5 +181,5 @@ The matrix has 64 cells in 16 columns. Filled cells represent the configured len
 
 - **Do** keep labels and the selected checkmark visible in character controls.
 - **Do** use violet focus rings on light surfaces and yellow-green focus rings inside the readout.
-- **Don't** show the matrix's ready color before a result exists.
-- **Don't** enable Copy before a password is available.
+- **Do** reserve the matrix's ready color for completed results.
+- **Do** enable Copy when a password is available.

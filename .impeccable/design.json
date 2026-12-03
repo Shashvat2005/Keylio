@@ -373,11 +373,10 @@
     ],
     "dos": [
       "Do keep labels and the selected checkmark visible in character controls.",
-      "Do use violet focus rings on light surfaces and yellow-green focus rings inside the readout."
+      "Do use violet focus rings on light surfaces and yellow-green focus rings inside the readout.",
+      "Do reserve the matrix's ready color for completed results.",
+      "Do enable Copy when a password is available."
     ],
-    "donts": [
-      "Don't show the matrix's ready color before a result exists.",
-      "Don't enable Copy before a password is available."
-    ]
+    "donts": []
   }
 }
