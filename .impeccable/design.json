@@ -264,9 +264,29 @@
     ],
     "motion": [
       {
-        "name": "matrix-activation",
-        "value": ".45s cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Transitions filled matrix cells to yellow-green on generation when motion is allowed."
+        "name": "feedback-duration",
+        "value": "140ms",
+        "purpose": "Times character selection feedback, directional arrows, and the copied checkmark."
+      },
+      {
+        "name": "settle-easing",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Decelerates arrivals and control motion."
+      },
+      {
+        "name": "readout-sweep",
+        "value": "280ms with a 12ms delay per column",
+        "purpose": "Sweeps the ready color across configured cells after successful generation."
+      },
+      {
+        "name": "settings-open",
+        "value": "190ms",
+        "purpose": "Settles newly opened settings beneath the disclosure."
+      },
+      {
+        "name": "guide-target",
+        "value": "420ms ease-out",
+        "purpose": "Brings the linked guide heading into accent color."
       },
       {
         "name": "generation-spinner",
@@ -324,7 +344,7 @@
       "refersTo": "chip-character",
       "description": "A selectable character set with a label and sample.",
       "html": "<label class=\"ds-character-option\"><input type=\"checkbox\" checked><span class=\"ds-character-check\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m20 6-11 11-5-5\"/></svg></span><span>Uppercase</span><span class=\"ds-character-sample\" aria-hidden=\"true\">A–Z</span></label>",
-      "css": ".ds-character-option{position:relative;display:flex;align-items:center;gap:.35rem;box-sizing:border-box;min-height:44px;padding:.4rem .45rem;border:1px solid var(--rule, #c9bfd8);border-radius:7px;background:var(--canvas, #f2effa);color:var(--ink, #221839);cursor:pointer;font:650 .77rem system-ui,sans-serif}.ds-character-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}.ds-character-option:has(:checked){background:var(--accent-soft, #eee5fc);border-color:#b49acb}.ds-character-option:hover{border-color:var(--accent, #592caa)}.ds-character-option:has(:focus-visible){outline:2px solid var(--accent, #592caa);outline-offset:3px}.ds-character-check{display:grid;place-items:center;box-sizing:border-box;width:14px;height:14px;flex:0 0 14px;border:1px solid var(--muted, #5d526f);border-radius:3px;color:transparent}.ds-character-option :checked+.ds-character-check{background:var(--accent, #592caa);border-color:var(--accent, #592caa);color:white}.ds-character-sample{margin-inline-start:auto;color:var(--muted, #5d526f);font:.68rem/1 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace)}@media(forced-colors:active){.ds-character-check{forced-color-adjust:none;border-color:ButtonText}.ds-character-option :checked+.ds-character-check{color:HighlightText;background:Highlight;border-color:Highlight}}"
+      "css": ".ds-character-option{position:relative;display:flex;align-items:center;gap:.35rem;box-sizing:border-box;min-height:44px;padding:.4rem .45rem;border:1px solid var(--rule, #c9bfd8);border-radius:7px;background:var(--canvas, #f2effa);color:var(--ink, #221839);cursor:pointer;font:650 .77rem system-ui,sans-serif}.ds-character-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}.ds-character-option:has(:checked){background:var(--accent-soft, #eee5fc);border-color:#b49acb}.ds-character-option:hover{border-color:var(--accent, #592caa)}.ds-character-option:has(:focus-visible){outline:2px solid var(--accent, #592caa);outline-offset:3px}.ds-character-check{display:grid;place-items:center;box-sizing:border-box;width:14px;height:14px;flex:0 0 14px;border:1px solid var(--muted, #5d526f);border-radius:3px;color:transparent}.ds-character-option :checked+.ds-character-check{background:var(--accent, #592caa);border-color:var(--accent, #592caa);color:white}.ds-character-sample{margin-inline-start:auto;color:var(--muted, #5d526f);font:.68rem/1 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace)}@media(forced-colors:active){.ds-character-check{forced-color-adjust:none;border-color:ButtonText}.ds-character-option :checked+.ds-character-check{color:HighlightText;background:Highlight;border-color:Highlight}}@media(prefers-reduced-motion:no-preference){.ds-character-option{transition:background-color var(--motion-feedback,140ms) ease-out,border-color var(--motion-feedback,140ms) ease-out}}"
     },
     {
       "name": "Main navigation",
@@ -346,8 +366,8 @@
       "kind": "custom",
       "refersTo": "readout-panel",
       "description": "Visualizes the configured length and its ready state.",
-      "html": "<div class=\"ds-matrix-panel\" data-state=\"ready\"><div class=\"ds-character-display\" aria-hidden=\"true\"><div class=\"ds-character-matrix\"><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span data-filled></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><span>16 characters</span></div></div>",
-      "css": ".ds-matrix-panel{background:var(--screen, #251a40);padding:clamp(1.25rem,3vw,2.25rem)}.ds-character-display{display:grid;gap:.65rem;padding-block:1.6rem;color:var(--screen-muted, #cec0e6);font:.76rem/1.2 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace)}.ds-character-matrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:clamp(3px,.45vw,7px)}.ds-character-matrix>span{height:clamp(.55rem,1.3vw,1.1rem);border-radius:2px;background:#3a2a57}.ds-character-matrix [data-filled]{background:#ac87e8}.ds-matrix-panel[data-state=\"ready\"] [data-filled]{background:var(--signal, #dafe74)}@media(prefers-reduced-motion:no-preference){.ds-matrix-panel[data-state=\"ready\"] [data-filled]{animation:ds-activate .45s cubic-bezier(.16,1,.3,1) both}}@keyframes ds-activate{from{background:#ac87e8}to{background:var(--signal, #dafe74)}}@media(max-width:45rem){.ds-matrix-panel{padding:1rem}.ds-character-display{padding-block:.95rem}}"
+      "html": "<div class=\"ds-matrix-panel\" data-state=\"ready\"><div class=\"ds-character-display\" aria-hidden=\"true\"><div class=\"ds-character-matrix\"><span data-filled style=\"--matrix-column:0\"></span><span data-filled style=\"--matrix-column:1\"></span><span data-filled style=\"--matrix-column:2\"></span><span data-filled style=\"--matrix-column:3\"></span><span data-filled style=\"--matrix-column:4\"></span><span data-filled style=\"--matrix-column:5\"></span><span data-filled style=\"--matrix-column:6\"></span><span data-filled style=\"--matrix-column:7\"></span><span data-filled style=\"--matrix-column:8\"></span><span data-filled style=\"--matrix-column:9\"></span><span data-filled style=\"--matrix-column:10\"></span><span data-filled style=\"--matrix-column:11\"></span><span data-filled style=\"--matrix-column:12\"></span><span data-filled style=\"--matrix-column:13\"></span><span data-filled style=\"--matrix-column:14\"></span><span data-filled style=\"--matrix-column:15\"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><span>16 characters</span></div></div>",
+      "css": ".ds-matrix-panel{background:var(--screen, #251a40);padding:clamp(1.25rem,3vw,2.25rem)}.ds-character-display{display:grid;gap:.65rem;padding-block:1.6rem;color:var(--screen-muted, #cec0e6);font:.76rem/1.2 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace)}.ds-character-matrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:clamp(3px,.45vw,7px)}.ds-character-matrix>span{height:clamp(.55rem,1.3vw,1.1rem);border-radius:2px;background:#3a2a57}.ds-character-matrix [data-filled]{background:#ac87e8}.ds-matrix-panel[data-state=\"ready\"] [data-filled]{background:var(--signal, #dafe74)}@media(prefers-reduced-motion:no-preference){.ds-matrix-panel[data-state=\"ready\"] [data-filled]{animation:ds-readout-sweep 280ms var(--motion-settle,cubic-bezier(.16,1,.3,1)) calc(var(--matrix-column) * 12ms) both}}@keyframes ds-readout-sweep{from{background:#ac87e8}38%{background:var(--signal-hover, #edffa9)}to{background:var(--signal, #dafe74)}}@media(max-width:45rem){.ds-matrix-panel{padding:1rem}.ds-character-display{padding-block:.75rem}}"
     }
   ],
   "narrative": {

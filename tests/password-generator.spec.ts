@@ -71,6 +71,32 @@ test("respects reduced motion and still confirms password generation", async ({ 
   await expect(page.getByRole("status")).toHaveText("Password generated.");
 });
 
+test("sweeps the readout from left to right on every generation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", (event) => {
+      if (event.animationName === "readout-sweep" &&
+          event.target instanceof Element && event.target.matches(".character-matrix > :first-child")) {
+        performance.mark("keylio-readout-start");
+      }
+    });
+  });
+  await page.goto("/");
+  await enterInputs(page);
+  const generate = page.getByRole("button", { name: "Generate password", exact: true });
+  const cells = page.locator(".character-matrix [data-filled]");
+
+  for (const generation of [1, 2]) {
+    await generate.click();
+    await expect.poll(() => page.evaluate(
+      () => performance.getEntriesByName("keylio-readout-start").length
+    )).toBe(generation);
+    await expect(cells.first()).toHaveCSS("animation-delay", "0s");
+    await expect(cells.last()).toHaveCSS("animation-delay", "0.18s");
+    await expect(page.getByRole("button", { name: "Copy password" })).toBeEnabled();
+  }
+});
+
 test("recreates, reveals, and copies a password and rotates it by version", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");

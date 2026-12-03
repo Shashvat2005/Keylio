@@ -175,7 +175,11 @@ Header links use muted text at rest and violet on hover. The current page also r
 
 ### Password readout
 
-The matrix has 64 cells in 16 columns. Filled cells represent the configured length and turn yellow-green when a result is ready. The count is printed below the matrix. The generated value opens masked, with a reveal control beside it. A three-segment meter accompanies the format estimate. Matrix color animation and the generation spinner respect the reduced-motion preference.
+The matrix has 64 cells in 16 columns. Filled cells represent the configured length and turn yellow-green when a result is ready. The count is printed below the matrix. The generated value opens masked, with a reveal control beside it. A three-segment meter accompanies the format estimate. On success, the ready color sweeps across configured cells in under half a second. The masked password and Copy action are available as soon as generation completes.
+
+### Motion
+
+Settings contents settle below their disclosure. The copy checkmark confirms a successful clipboard write, and guide links bring the destination heading into accent color. Control feedback uses a 140ms duration. Disclosures and the readout use the same decelerating curve. With reduced motion, the interface shows each destination and result state immediately.
 
 ## Do's and Don'ts
 

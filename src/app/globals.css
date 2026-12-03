@@ -25,6 +25,8 @@
   --screen-hover: #3d285d;
   --error: #9f244b;
   --radius: 14px;
+  --motion-feedback: 140ms;
+  --motion-settle: cubic-bezier(.16, 1, .3, 1);
   --display: Bricolage, system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   color-scheme: light;
@@ -326,11 +328,6 @@ a { text-underline-offset: 0.22em; }
 .generate-button { width: 100%; justify-content: start; }
 .generate-arrow { margin-inline-start: auto; }
 .generate-button:disabled { background: var(--accent-soft); color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .loading-icon { animation: spin .9s linear infinite; }
-  [data-state="ready"] .character-matrix [data-filled] { animation: activate .45s cubic-bezier(.16, 1, .3, 1) both; }
-}
-@keyframes spin { to { transform: rotate(1turn); } }
 
 .result-panel {
   color-scheme: dark;
@@ -366,18 +363,19 @@ a { text-underline-offset: 0.22em; }
   color: var(--screen-muted);
   font: .76rem/1.2 var(--mono);
 }
-.character-matrix { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: clamp(3px, .45vw, 7px); }
+.character-matrix {
+  --matrix-configured: #ac87e8;
+  display: grid;
+  grid-template-columns: repeat(var(--matrix-columns), minmax(0, 1fr));
+  gap: clamp(3px, .45vw, 7px);
+}
 .character-matrix > span {
   height: clamp(.55rem, 1.3vw, 1.1rem);
   border-radius: 2px;
   background: #3a2a57;
 }
-.character-matrix [data-filled] { background: #ac87e8; }
+.character-matrix [data-filled] { background: var(--matrix-configured); }
 [data-state="ready"] .character-matrix [data-filled] { background: var(--signal); }
-@keyframes activate {
-  from { background: #ac87e8; }
-  to { background: var(--signal); }
-}
 
 .result-content { display: grid; gap: .7rem; min-width: 0; }
 .result-value {
@@ -451,6 +449,7 @@ a { text-underline-offset: 0.22em; }
 .guide-nav a:hover { text-decoration: underline; }
 .info-section { padding-block: clamp(1.4rem, 3vw, 2.3rem); border-block-end: 1px solid var(--rule); }
 .info-section h2 { margin-block-end: .65rem; font: 720 clamp(1.55rem, 3vw, 2.3rem)/1.15 var(--display); letter-spacing: -.025em; }
+.info-section:target h2 { color: var(--accent); }
 .info-section p, .guide-steps { max-width: 68ch; color: var(--muted); }
 .info-section p + p { margin-block-start: .8rem; }
 .info-section strong { color: var(--ink); }
@@ -473,6 +472,45 @@ a { text-underline-offset: 0.22em; }
 .security-flow strong { color: var(--signal); font: 680 1.2rem/1.2 var(--display); }
 .security-flow span { color: var(--screen-muted); font-size: .9rem; }
 .info-action { display: inline-flex; margin-block-start: 1.55rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .character-option {
+    transition: background-color var(--motion-feedback) ease-out, border-color var(--motion-feedback) ease-out;
+  }
+
+  .advanced-chevron { transition: transform 190ms var(--motion-settle); }
+  :is(.password-format, .advanced-settings)[open] > :not(summary) {
+    animation: settings-open 190ms var(--motion-settle);
+  }
+
+  .loading-icon { animation: spin .9s linear infinite; }
+  [data-state="ready"] .character-matrix [data-filled] {
+    animation: readout-sweep 280ms var(--motion-settle) calc(var(--matrix-column) * 12ms) both;
+  }
+  .copy-check { animation: copy-confirm var(--motion-feedback) var(--motion-settle); }
+  .info-section:target h2 { animation: guide-target 420ms ease-out; }
+
+  :is(.feature-arrow, .generate-arrow, .info-action svg) {
+    transition: translate var(--motion-feedback) var(--motion-settle);
+  }
+  .feature-link:focus-visible .feature-arrow { translate: 2px -2px; }
+  .generate-button:focus-visible .generate-arrow, .info-action:focus-visible svg { translate: 3px; }
+
+  @media (hover: hover) {
+    .feature-link:hover .feature-arrow { translate: 2px -2px; }
+    .generate-button:hover:not(:disabled) .generate-arrow, .info-action:hover svg { translate: 3px; }
+  }
+}
+
+@keyframes settings-open { from { opacity: .76; transform: translateY(-4px); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes readout-sweep {
+  from { background-color: var(--matrix-configured); }
+  38% { background-color: var(--signal-hover); }
+  to { background-color: var(--signal); }
+}
+@keyframes copy-confirm { from { opacity: .65; transform: scale(.75); } }
+@keyframes guide-target { from { color: var(--ink); } }
 
 @media (max-width: 67rem) {
   .character-sample { display: none; }

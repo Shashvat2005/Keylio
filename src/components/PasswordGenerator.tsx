@@ -13,6 +13,7 @@ import type { Algorithm } from "@/lib/password";
 const MIN_LENGTH = 6;
 const MAX_LENGTH = 64;
 const DEFAULT_LENGTH = 16;
+const MATRIX_COLUMNS = 16;
 const characterSlots = Array.from({ length: MAX_LENGTH }, (_, index) => index);
 
 const characterOptions = [
@@ -24,7 +25,7 @@ const characterOptions = [
 
 type CharacterOption = (typeof characterOptions)[number]["key"];
 type FieldError = { field: "master-secret" | "website" | "length" | "version" | "generation"; message: string };
-type PasswordResult = { password: string; formatBits: number };
+type PasswordResult = { password: string; formatBits: number; generation: number };
 
 // Until React can intercept submission, keep the form inactive.
 const subscribeToHydration = () => () => {};
@@ -44,6 +45,7 @@ export default function PasswordGenerator() {
   const [generating, setGenerating] = useState(false);
   const [fieldError, setFieldError] = useState<FieldError | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const generation = useRef(0);
   const copyRequest = useRef(0);
   const copyButton = useRef<HTMLButtonElement>(null);
 
@@ -119,7 +121,7 @@ export default function PasswordGenerator() {
         poolSizes.reduce((bits, count) => bits + Math.log2(count), 0) +
         (size - poolSizes.length) * Math.log2(poolSize)
       );
-      setResult({ password, formatBits });
+      setResult({ password, formatBits, generation: ++generation.current });
     } catch {
       setFieldError({ field: "generation", message: "Password generation failed. Please try again." });
     } finally {
@@ -289,9 +291,17 @@ export default function PasswordGenerator() {
         </div>
 
         <div className="character-display" aria-hidden="true">
-          <div className="character-matrix">
+          <div
+            key={result?.generation ?? "waiting"}
+            className="character-matrix"
+            style={{ "--matrix-columns": MATRIX_COLUMNS } as CSSProperties}
+          >
             {characterSlots.map((index) => (
-              <span key={index} data-filled={index < sliderLength ? "" : undefined} />
+              <span
+                key={index}
+                data-filled={index < sliderLength ? "" : undefined}
+                style={{ "--matrix-column": index % MATRIX_COLUMNS } as CSSProperties}
+              />
             ))}
           </div>
           <span>{sliderLength} characters</span>
@@ -322,7 +332,7 @@ export default function PasswordGenerator() {
           ) : null}
 
           <button ref={copyButton} className="copy-button" type="button" onClick={copyPassword} disabled={!result}>
-            {copyStatus === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copyStatus === "copied" ? <Check className="copy-check" size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
             {copyStatus === "copied" ? "Copied" : "Copy password"}
           </button>
           <div className="sr-only" role="status">
